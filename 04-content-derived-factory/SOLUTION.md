@@ -2,17 +2,14 @@
 
 ## Language
 
-<!-- Keep only the language you completed. Delete the others so a single value is left, e.g. language: "python" -->
-language: "typescript" | "python" | "java" | "csharp"
+language: "typescript"
 
 ## Why derive the identifier from content
 
-Explain why an identifier that each party recomputes from the content is a stronger guarantee
-than a name looked up in a registry. Say what the registry would have forced someone to trust,
-and why recomputing removes it.
+A registry forces every verifier to trust a central keeper (and its availability and honesty): the registry says "id X points to content Y", and you have to take its word for it. With a content-derived identifier (`sha256` over canonically sorted `[key, value]` pairs), any party holding the content can recompute the exact same identifier locally without querying a registry or trusting an authority.
 
 ## What changes when the content changes
 
-The identifier changes with the content. Explain why that is a feature, because any substitution
-becomes detectable, and also a constraint, because you cannot keep one identifier while changing
-the content it points to.
+Because the identifier is a cryptographic hash of the content, any modification—even a single character in one field—produces a completely different identifier:
+- **As a feature:** Substitution and tampering are immediately detectable by anyone holding the content and the expected id, with no central verifier required.
+- **As a constraint:** An identifier is permanently bound to one exact snapshot of content; you cannot mutate the content in place while keeping the same identifier (updating content necessarily creates a new identifier).

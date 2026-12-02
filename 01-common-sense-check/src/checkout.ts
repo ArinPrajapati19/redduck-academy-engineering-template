@@ -2,8 +2,9 @@
 // A minimal order service. Fix the flaw. No framework, no build step required.
 
 export interface CatalogEntry { name: string; price: number } // price in cents
+export interface OrderItemInput { productId: string; quantity: number }
 export interface OrderItem { productId: string; quantity: number; price: number }
-export interface OrderRequest { items: OrderItem[] }
+export interface OrderRequest { items: OrderItemInput[] }
 export interface Order { id: string; items: OrderItem[]; total: number }
 
 // Product catalog.
@@ -16,11 +17,31 @@ const orders: Order[] = [];
 
 // Create an order from a request, store it, and return it.
 export function createOrder(id: string, request: OrderRequest): Order {
-  let total = 0;
-  for (const item of request.items) {
-    total += item.quantity * item.price;
+  if (request.items.length === 0) {
+    throw new Error("Order must contain at least one item");
   }
-  const order: Order = { id, items: request.items, total };
+
+  let total = 0;
+  const resolvedItems: OrderItem[] = [];
+
+  for (const item of request.items) {
+    const catalogEntry = CATALOG[item.productId];
+    if (!catalogEntry) {
+      throw new Error(`Unknown product: ${item.productId}`);
+    }
+    if (!Number.isInteger(item.quantity) || item.quantity <= 0) {
+      throw new Error(`Invalid quantity for ${item.productId}: ${item.quantity}`);
+    }
+
+    total += item.quantity * catalogEntry.price;
+    resolvedItems.push({
+      productId: item.productId,
+      quantity: item.quantity,
+      price: catalogEntry.price,
+    });
+  }
+
+  const order: Order = { id, items: resolvedItems, total };
   orders.push(order);
   return order;
 }
